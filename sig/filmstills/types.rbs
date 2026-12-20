@@ -1,0 +1,353 @@
+# Types of the filmstills API 1.8.2. Generated from openapi.json by scripts/generate.rb: do not edit.
+module Filmstills
+  # Values of the parameters.
+  type aspect = "1.33" | "1.66" | "1.78" | "1.85" | "2.0" | "2.39"
+  type clip_format = "mp4" | "gif" | "webm"
+  type decade = "1930" | "1940" | "1950" | "1960" | "1970" | "1980" | "1990" | "2000" | "2010" | "2020"
+  type faces = "0" | "1" | "2" | "3+"
+  type film_sort = "title" | "frames" | "year"
+  type image_width = 480 | 960 | 1280 | 1920
+  type kind = "film" | "animation" | "series"
+  type light = "low_key" | "normal" | "high_key"
+  type shot_size = "closeup" | "medium" | "wide"
+
+  type episode = {
+    season: Integer,
+    episode: Integer
+  }
+
+  type shot_film = {
+    id: String,
+    # Use it in /films/{slug} and in the film filter. Can change when a title is corrected; the old slug keeps working.
+    slug: String,
+    # English title.
+    title: String?,
+    original_title: String?,
+    year: Integer?,
+    directors: Array[String],
+    cinematographers: Array[String],
+    # Film page on filmstills.io.
+    url: String
+  }
+
+  type shot = {
+    # 26 characters.
+    id: String,
+    # Second of the film (of the episode, in a series).
+    time: Numeric,
+    # HH:MM:SS.
+    timecode: String,
+    episode: Filmstills::episode?,
+    width: Integer,
+    # Without letterbox bars.
+    height: Integer,
+    aspect: Numeric,
+    shot: String,
+    light: String,
+    # null — not computed yet.
+    colors: Array[String]?,
+    # 0–9, where 9 is nine or more.
+    faces: Integer,
+    # Whether the shot has video: a preview and clips.
+    has_preview: bool,
+    # Shot page on filmstills.io.
+    url: String,
+    # 480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link.
+    thumbnail_url: String,
+    # Silent mp4. Signed like thumbnail_url; null without video.
+    preview_url: String?,
+    # Filled only in GET /frames/{id}.
+    shot_seconds: Numeric?,
+    # Filled only in GET /frames/{id}.
+    clip_seconds: Numeric?,
+    film: Filmstills::shot_film?,
+    # Only in GET /lines, always true there: no clean shot at that line, thumbnail_url is a card with the timecode and id opens nothing. Absent on real shots.
+    ?placeholder: bool
+  }
+
+  type found_shot = {
+    # 26 characters.
+    id: String,
+    # How close the shot is, higher is closer. Compare only within one search.
+    score: Numeric,
+    # Second of the film (of the episode, in a series).
+    time: Numeric,
+    # HH:MM:SS.
+    timecode: String,
+    episode: Filmstills::episode?,
+    width: Integer,
+    # Without letterbox bars.
+    height: Integer,
+    aspect: Numeric,
+    shot: String,
+    light: String,
+    # null — not computed yet.
+    colors: Array[String]?,
+    # 0–9, where 9 is nine or more.
+    faces: Integer,
+    # Whether the shot has video: a preview and clips.
+    has_preview: bool,
+    # Shot page on filmstills.io.
+    url: String,
+    # 480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link.
+    thumbnail_url: String,
+    # Silent mp4. Signed like thumbnail_url; null without video.
+    preview_url: String?,
+    # Filled only in GET /frames/{id}.
+    shot_seconds: Numeric?,
+    # Filled only in GET /frames/{id}.
+    clip_seconds: Numeric?,
+    film: Filmstills::shot_film?
+  }
+
+  type shot_details = {
+    # 26 characters.
+    id: String,
+    # Second of the film (of the episode, in a series).
+    time: Numeric,
+    # HH:MM:SS.
+    timecode: String,
+    episode: Filmstills::episode?,
+    width: Integer,
+    # Without letterbox bars.
+    height: Integer,
+    aspect: Numeric,
+    shot: String,
+    light: String,
+    # null — not computed yet.
+    colors: Array[String]?,
+    # 0–9, where 9 is nine or more.
+    faces: Integer,
+    # Whether the shot has video: a preview and clips.
+    has_preview: bool,
+    # Shot page on filmstills.io.
+    url: String,
+    # 480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link.
+    thumbnail_url: String,
+    # Silent mp4. Signed like thumbnail_url; null without video.
+    preview_url: String?,
+    # Filled only in GET /frames/{id}.
+    shot_seconds: Numeric?,
+    # Filled only in GET /frames/{id}.
+    clip_seconds: Numeric?,
+    film: Filmstills::shot_film?,
+    neighbors: {
+      prev: String?,
+      next: String?
+    }
+  }
+
+  type search_results = {
+    data: Array[Filmstills::found_shot],
+    # Send it as cursor for the next page; null — no more.
+    next_cursor: String?,
+    query: {
+      text: String,
+      lang: String?
+    }
+  }
+
+  type image_search_results = {
+    data: Array[Filmstills::found_shot],
+    # Only when the image is a link to a filmstills.io shot: its id.
+    ?similar_to: String
+  }
+
+  type similar_shots = {
+    data: Array[Filmstills::found_shot]
+  }
+
+  type line = {
+    text: String,
+    time: Numeric,
+    end: Numeric?,
+    timecode: String,
+    episode: Filmstills::episode?,
+    film: Filmstills::shot_film?,
+    frame: Filmstills::shot
+  }
+
+  type lines = {
+    data: Array[Filmstills::line],
+    # Send it as cursor for the next page; null — no more.
+    next_cursor: String?
+  }
+
+  type image_link = {
+    id: String,
+    width: Integer,
+    height: Integer,
+    format: String,
+    url: String,
+    # null for 480 px: that link works like thumbnail_url.
+    expires_at: String?
+  }
+
+  type clip = {
+    id: String,
+    frame_id: String,
+    format: String,
+    status: String,
+    start: Numeric?,
+    end: Numeric?,
+    duration: Numeric?,
+    # null — not known until the clip is cut.
+    has_audio: bool?,
+    # Bytes.
+    size: Integer?,
+    # Download link, only when status is done.
+    url: String?,
+    expires_at: String?,
+    # What happened, in words, when status is failed.
+    error: String?
+  }
+
+  type clip_answer = {
+    clip: Filmstills::clip
+  }
+
+  type catalog_film = {
+    id: String,
+    # Use it in /films/{slug} and in the film filter. Can change when a title is corrected; the old slug keeps working.
+    slug: String,
+    # English title.
+    title: String?,
+    original_title: String?,
+    year: Integer?,
+    directors: Array[String],
+    cinematographers: Array[String],
+    # Film page on filmstills.io.
+    url: String,
+    # Not the same words as the kind filter: animation finds cartoon and cartoon_series, series finds series and cartoon_series.
+    kind: String,
+    # Number of best shots, as in GET /films/{slug}/frames.
+    frames: Integer?
+  }
+
+  type films = {
+    data: Array[Filmstills::catalog_film],
+    # Send it as cursor for the next page; null — no more.
+    next_cursor: String?,
+    total: Integer?
+  }
+
+  type film = {
+    id: String,
+    # Use it in /films/{slug} and in the film filter. Can change when a title is corrected; the old slug keeps working.
+    slug: String,
+    # English title.
+    title: String?,
+    original_title: String?,
+    year: Integer?,
+    directors: Array[String],
+    cinematographers: Array[String],
+    # Film page on filmstills.io.
+    url: String,
+    # Not the same words as the kind filter: animation finds cartoon and cartoon_series, series finds series and cartoon_series.
+    kind: String,
+    # Number of best shots, as in GET /films/{slug}/frames.
+    frames: Integer?,
+    countries: Array[String],
+    imdb_id: String?,
+    stats: {
+      frames: Integer?,
+      # Seconds.
+      duration: Numeric?,
+      # Seconds.
+      average_shot_length: Numeric?,
+      aspect: Numeric?,
+      # 0–1.
+      closeup_share: Numeric?,
+      # 0–1.
+      low_key_share: Numeric?
+    },
+    palette: Array[String]?,
+    poster_url: String?
+  }
+
+  type film_shots = {
+    film: Filmstills::film_of_shots,
+    data: Array[Filmstills::shot],
+    # Send it as cursor for the next page; null — no more.
+    next_cursor: String?
+  }
+
+  type film_of_shots = {
+    id: String,
+    # Use it in /films/{slug} and in the film filter. Can change when a title is corrected; the old slug keeps working.
+    slug: String,
+    # English title.
+    title: String?,
+    original_title: String?,
+    year: Integer?,
+    directors: Array[String],
+    cinematographers: Array[String],
+    # Film page on filmstills.io.
+    url: String,
+    # Not the same words as the kind filter: animation finds cartoon and cartoon_series, series finds series and cartoon_series.
+    ?kind: String,
+    # Number of best shots, as in GET /films/{slug}/frames.
+    ?frames: Integer?
+  }
+
+  type saved_shot = {
+    id: String,
+    saved_at: String?,
+    # Only in GET /saved?folder=….
+    ?added_to_folder_at: String,
+    # true — taken off the site, no links.
+    removed: bool,
+    time: Numeric,
+    timecode: String,
+    width: Integer,
+    height: Integer,
+    aspect: Numeric,
+    shot: String?,
+    has_preview: bool,
+    url: String?,
+    thumbnail_url: String?,
+    preview_url: String?,
+    film: {
+      id: String?,
+      slug: String?,
+      title: String?,
+      url: String?
+    },
+    folders: Array[{
+      id: Integer,
+      name: String
+    }]
+  }
+
+  type saved_shots = {
+    data: Array[Filmstills::saved_shot],
+    # Send it as cursor for the next page; null — no more.
+    next_cursor: String?,
+    total: Integer,
+    # Only with folder: the folder itself.
+    ?folder: Filmstills::folder
+  }
+
+  type removed_shot = {
+    id: String,
+    saved: bool
+  }
+
+  type folder = {
+    id: Integer,
+    name: String,
+    count: Integer,
+    url: String,
+    created_at: String?,
+    last_added_at: String?
+  }
+
+  type folders = {
+    data: Array[Filmstills::folder]
+  }
+
+  type deleted_folder = {
+    id: Integer,
+    deleted: bool
+  }
+end

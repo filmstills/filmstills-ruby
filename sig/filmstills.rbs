@@ -1,0 +1,147 @@
+# The client. Types of the answers are in sig/filmstills/types.rbs, generated from openapi.json.
+module Filmstills
+  VERSION: String
+  API_VERSION: String
+
+  def self.new: (?api_key: String?, ?base_url: String, ?timeout: Numeric, ?max_retries: Integer,
+                 ?max_retry_wait: Numeric, ?user_agent: String?) -> Client
+
+  # A color, or two colors that the shot both has.
+  type color = String | Array[String]
+  # An image to search by: its path or an open file.
+  type image_file = String | _ToPath | _Reader
+
+  interface _ToPath
+    def to_path: () -> String
+  end
+
+  interface _Reader
+    def read: () -> String
+  end
+
+  class Client
+    BASE_URL: String
+    USER_AGENT: String
+    RETRY_CODES: Array[String]
+    PAGES: Array[Symbol]
+    CONNECTION_ERRORS: Array[singleton(Exception)]
+
+    def initialize: (?api_key: String?, ?base_url: String, ?timeout: Numeric, ?max_retries: Integer,
+                     ?max_retry_wait: Numeric, ?user_agent: String?) -> void
+
+    def inspect: () -> String
+
+    def search: (String q, ?shot: shot_size?, ?light: light?, ?color: color?, ?faces: faces?, ?aspect: aspect?,
+                 ?kind: kind?, ?decade: decade?, ?film: String?, ?limit: Integer?, ?cursor: String?) -> search_results
+
+    def search_by_image: (?image_file? image, ?url: String?, ?shot: shot_size?, ?light: light?, ?color: color?,
+                          ?faces: faces?, ?aspect: aspect?, ?kind: kind?, ?decade: decade?, ?film: String?,
+                          ?limit: Integer?) -> image_search_results
+
+    def lines: (String q, ?film: String?, ?limit: Integer?, ?cursor: String?) -> lines
+
+    def similar: (String frame_id, ?shot: shot_size?, ?light: light?, ?color: color?, ?faces: faces?,
+                  ?aspect: aspect?, ?kind: kind?, ?decade: decade?, ?film: String?, ?limit: Integer?) -> similar_shots
+
+    def frame: (String frame_id) -> shot_details
+
+    def image: (String frame_id, ?width: image_width?) -> image_link
+
+    def order_clip: (String frame_id, ?format: clip_format?, ?time: Numeric?, ?end: Numeric?) -> clip
+
+    def clip: (String clip_id) -> clip
+
+    def wait_for_clip: (String clip_id, ?timeout: Numeric, ?interval: Numeric) -> clip
+
+    def download: (String url) -> String
+                | [P] (String url, P path) -> P
+
+    def films: (?letter: String?, ?decade: Integer?, ?kind: kind?, ?sort: film_sort?, ?limit: Integer?,
+                ?cursor: String?) -> films
+
+    def film: (String slug) -> film
+
+    def film_frames: (String slug, ?limit: Integer?, ?cursor: String?) -> film_shots
+
+    def saved: (?folder: Integer?, ?limit: Integer?, ?cursor: String?) -> saved_shots
+
+    def save: (String frame_id, ?folders: Array[Integer]?) -> saved_shot
+
+    def unsave: (String frame_id) -> removed_shot
+
+    def folders: () -> Array[folder]
+
+    def create_folder: (String name) -> folder
+
+    def rename_folder: (Integer folder_id, String name) -> folder
+
+    def delete_folder: (Integer folder_id) -> deleted_folder
+
+    def add_to_folder: (Integer folder_id, String frame_id) -> saved_shot
+
+    def remove_from_folder: (Integer folder_id, String frame_id) -> saved_shot
+
+    def paginate: (Symbol method, *untyped args, ?max_items: Integer?, **untyped params) { (untyped item) -> void } -> void
+                | (Symbol method, *untyped args, ?max_items: Integer?, **untyped params) -> Enumerator[untyped, void]
+
+    private
+
+    def call: (Symbol method, String path, ?query: Hash[Symbol, untyped]?, ?json: Hash[Symbol, untyped]?,
+               ?form: Hash[Symbol, untyped]?, ?image: String?) -> untyped
+    def build: (Symbol method, URI::Generic uri, json: Hash[Symbol, untyped]?, form: Hash[Symbol, untyped]?,
+                image: String?) -> Net::HTTPRequest
+    def request: (URI::Generic uri, Net::HTTPRequest request) -> Net::HTTPResponse
+    def fetch_file: [T] (URI::Generic uri, ?Integer redirects) { (Net::HTTPResponse response) -> T } -> T
+    def retry_delay: (APIError? refusal, Symbol method, Integer attempt) -> Numeric?
+    def parse: (String? text) -> untyped
+    def retry_after: (Net::HTTPResponse response) -> Float?
+    def now: () -> Float
+    def clean: (Hash[Symbol, untyped] values) -> Hash[Symbol, untyped]
+    def join: (color? color) -> String?
+    def read_image: (image_file image) -> String
+    def segment: (String | Integer value) -> String
+    def check_key: (String? value) -> String
+    def product: (String? name) -> String
+  end
+
+  class Error < StandardError
+  end
+
+  class APIConnectionError < Error
+  end
+
+  class ClipError < Error
+  end
+
+  class APIError < Error
+    attr_reader status: Integer
+    attr_reader code: String
+    attr_reader details: Hash[Symbol, untyped]
+    attr_reader retry_after: Float?
+
+    def initialize: (Integer status, String code, String message, ?Hash[Symbol, untyped] details, ?Float? retry_after) -> void
+    def self.from_response: (Integer status, untyped body, ?Float? retry_after) -> APIError
+    def self.kind_for: (Integer status, String code) -> singleton(APIError)
+  end
+
+  class InvalidRequestError < APIError
+  end
+
+  class AuthenticationError < APIError
+  end
+
+  class PermissionDeniedError < APIError
+  end
+
+  class NotFoundError < APIError
+  end
+
+  class RateLimitError < APIError
+  end
+
+  class QuotaExceededError < RateLimitError
+  end
+
+  class ServerError < APIError
+  end
+end

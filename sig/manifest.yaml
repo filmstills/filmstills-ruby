@@ -1,0 +1,7 @@
+# Libraries of the standard library the signatures use.
+dependencies:
+  - name: json
+  - name: net-http
+  - name: openssl
+  - name: stringio
+  - name: uri
