@@ -29,3 +29,5 @@ jobs:
       - name: The tag is the version
         run: test "$GITHUB_REF_NAME" = "v$(ruby -Ilib -rfilmstills/version -e 'print Filmstills::VERSION')"
       - uses: rubygems/release-gem@v1
+        with:
+          owner: "258922" # the RubyGems account filmstills; needed only for the first version of a gem
