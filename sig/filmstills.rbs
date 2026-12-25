@@ -32,7 +32,8 @@ module Filmstills
     def inspect: () -> String
 
     def search: (String q, ?shot: shot_size?, ?light: light?, ?color: color?, ?faces: faces?, ?aspect: aspect?,
-                 ?kind: kind?, ?decade: decade?, ?film: String?, ?limit: Integer?, ?cursor: String?) -> search_results
+                 ?kind: kind?, ?decade: decade?, ?film: String?, ?actor: String?, ?limit: Integer?,
+                 ?cursor: String?) -> search_results
 
     def search_by_image: (?image_file? image, ?url: String?, ?shot: shot_size?, ?light: light?, ?color: color?,
                           ?faces: faces?, ?aspect: aspect?, ?kind: kind?, ?decade: decade?, ?film: String?,
@@ -43,7 +44,7 @@ module Filmstills
     def similar: (String frame_id, ?shot: shot_size?, ?light: light?, ?color: color?, ?faces: faces?,
                   ?aspect: aspect?, ?kind: kind?, ?decade: decade?, ?film: String?, ?limit: Integer?) -> similar_shots
 
-    def frame: (String frame_id) -> shot_details
+    def frame: (String frame_id, ?faces: bool?, ?names: bool?) -> shot_details
 
     def image: (String frame_id, ?width: image_width?) -> image_link
 
@@ -61,7 +62,7 @@ module Filmstills
 
     def film: (String slug) -> film
 
-    def film_frames: (String slug, ?limit: Integer?, ?cursor: String?) -> film_shots
+    def film_frames: (String slug, ?actor: String?, ?limit: Integer?, ?cursor: String?) -> film_shots
 
     def saved: (?folder: Integer?, ?limit: Integer?, ?cursor: String?) -> saved_shots
 

@@ -1,4 +1,4 @@
-# Types of the filmstills API 1.8.2. Generated from openapi.json by scripts/generate.rb: do not edit.
+# Types of the filmstills API 1.9.0. Generated from openapi.json by scripts/generate.rb: do not edit.
 module Filmstills
   # Values of the parameters.
   type aspect = "1.33" | "1.66" | "1.78" | "1.85" | "2.0" | "2.39"
@@ -134,7 +134,27 @@ module Filmstills
     neighbors: {
       prev: String?,
       next: String?
-    }
+    },
+    # Only with faces=1 or names=1; null — faces of this shot are not counted yet.
+    ?people: Array[Filmstills::face]?,
+    ?people_note: String
+  }
+
+  type face = {
+    face: String,
+    box: {
+      x: Numeric,
+      y: Numeric,
+      w: Numeric,
+      h: Numeric
+    },
+    named: bool,
+    # Only with names=1.
+    ?person: {
+      name: String,
+      url: String
+    }?,
+    ?character: String?
   }
 
   type search_results = {
@@ -144,7 +164,15 @@ module Filmstills
     query: {
       text: String,
       lang: String?
-    }
+    },
+    # Only with actor: who was found.
+    ?actor: {
+      name: String,
+      slug: String,
+      url: String
+    },
+    # Only with actor: why some shots, or all, are missing.
+    ?actor_note: String
   }
 
   type image_search_results = {
@@ -269,7 +297,17 @@ module Filmstills
     film: Filmstills::film_of_shots,
     data: Array[Filmstills::shot],
     # Send it as cursor for the next page; null — no more.
-    next_cursor: String?
+    next_cursor: String?,
+    # Only with actor: who was found.
+    ?actor: {
+      name: String,
+      slug: String,
+      url: String
+    },
+    # Only with actor: why some shots, or all, are missing.
+    ?actor_note: String,
+    # Only with actor: how many shots in all.
+    ?total: Integer?
   }
 
   type film_of_shots = {

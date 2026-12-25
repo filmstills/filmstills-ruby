@@ -46,10 +46,11 @@ module Filmstills
 
     # Finds shots by a description in English of what one frame shows. color is one color or two ("teal,orange" or
     # ["teal", "orange"]), film is a film slug, limit is 1-60.
+    # actor is a name or a slug: only shots with this actor (Pro x10 only).
     def search(q, shot: nil, light: nil, color: nil, faces: nil, aspect: nil, kind: nil, decade: nil, film: nil,
-      limit: nil, cursor: nil)
+      actor: nil, limit: nil, cursor: nil)
       query = {q: q, shot: shot, light: light, color: join(color), faces: faces, aspect: aspect, kind: kind,
-               decade: decade, film: film, limit: limit, cursor: cursor}
+               decade: decade, film: film, actor: actor, limit: limit, cursor: cursor}
       call(:get, "/search", query: query)
     end
 
@@ -83,8 +84,10 @@ module Filmstills
     # Shots and clips
 
     # One shot with its film and its neighbours. Lists already carry each shot: do not fetch them one by one.
-    def frame(frame_id)
-      call(:get, "/frames/#{segment(frame_id)}")
+    # faces: true adds people: where each face is. names: true also adds the actor and the character of each face; names
+    # have a daily limit, and people_note says when it is used up.
+    def frame(frame_id, faces: nil, names: nil)
+      call(:get, "/frames/#{segment(frame_id)}", query: {faces: faces, names: names})
     end
 
     # A link to the image: 480, 960 (default), 1280 or 1920 px wide. Above 480 px it counts as a download.
@@ -148,9 +151,10 @@ module Filmstills
       call(:get, "/films/#{segment(slug)}")
     end
 
-    # The best shots of a film. limit is 1-100.
-    def film_frames(slug, limit: nil, cursor: nil)
-      call(:get, "/films/#{segment(slug)}/frames", query: {limit: limit, cursor: cursor})
+    # The best shots of a film. limit is 1-100. actor is a name or a slug: all shots of this actor in the film, in story
+    # order (Pro x10 only).
+    def film_frames(slug, actor: nil, limit: nil, cursor: nil)
+      call(:get, "/films/#{segment(slug)}/frames", query: {actor: actor, limit: limit, cursor: cursor})
     end
 
     # Saved shots and folders

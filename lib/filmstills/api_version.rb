@@ -3,5 +3,5 @@
 # Generated from openapi.json by scripts/generate.rb: do not edit.
 module Filmstills
   # The version of the API this client was made for.
-  API_VERSION = "1.8.2"
+  API_VERSION = "1.9.0"
 end
