@@ -1,4 +1,4 @@
-# Types of the filmstills API 1.9.0. Generated from openapi.json by scripts/generate.rb: do not edit.
+# Types of the filmstills API 1.10.0. Generated from openapi.json by scripts/generate.rb: do not edit.
 module Filmstills
   # Values of the parameters.
   type aspect = "1.33" | "1.66" | "1.78" | "1.85" | "2.0" | "2.39"
@@ -387,5 +387,46 @@ module Filmstills
   type deleted_folder = {
     id: Integer,
     deleted: bool
+  }
+
+  type account_limits = {
+    # Your plan.
+    plan: String,
+    limits: {
+      # Calls of this API and of the MCP tools together, as in X-Quota-Remaining.
+      calls: Filmstills::limit,
+      # New searches by text. A search counts as a call too.
+      searches: Filmstills::limit,
+      # New searches by image and by a line of dialogue.
+      image_and_dialogue_searches: Filmstills::limit,
+      downloads: Filmstills::download_limit,
+      clips: Filmstills::limit
+    }
+  }
+
+  type limit = {
+    used: Integer,
+    # null — no limit, 0 — not in your plan.
+    limit: Integer?,
+    # null — no limit.
+    remaining: Integer?,
+    # day, week, month, or plan — the whole time on this plan. null — no limit, or not in your plan.
+    period: String?,
+    # When used goes back to 0, UTC. null — it does not reset.
+    resets_at: String?
+  }
+
+  type download_limit = {
+    used: Integer,
+    # null — no limit, 0 — not in your plan.
+    limit: Integer?,
+    # null — no limit.
+    remaining: Integer?,
+    # day, week, month, or plan — the whole time on this plan. null — no limit, or not in your plan.
+    period: String?,
+    # When used goes back to 0, UTC. null — it does not reset.
+    resets_at: String?,
+    # The widest image link of your plan, px.
+    max_width: Integer?
   }
 end

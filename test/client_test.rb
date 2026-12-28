@@ -32,7 +32,8 @@ class ClientTest < Minitest::Test
     "renameFolder" => [:rename_folder, [12, "Neon"], {}],
     "deleteFolder" => [:delete_folder, [12], {}],
     "addToFolder" => [:add_to_folder, [12, SHOT], {}],
-    "removeFromFolder" => [:remove_from_folder, [12, SHOT], {}]
+    "removeFromFolder" => [:remove_from_folder, [12, SHOT], {}],
+    "limits" => [:limits, [], {}]
   }.freeze
 
   OPERATIONS = SPEC["paths"].flat_map do |path, methods|
@@ -127,6 +128,15 @@ class ClientTest < Minitest::Test
     assert_equal({id: "clp_1"}, client.clip("clp_1"))
     assert_equal({id: "clp_1"}, client.order_clip(SHOT))
     assert_equal [{id: 12}], client.folders
+  end
+
+  def test_limits
+    content = OPERATIONS.fetch("limits").last.dig("responses", "200", "content", "application/json")
+    api(json(content["example"]))
+    limits = client.limits
+    assert_equal JSON.parse(JSON.generate(content["example"]), symbolize_names: true), limits
+    assert_nil limits[:limits][:searches][:limit], "no limit is not the same as 0"
+    assert_equal 1920, limits[:limits][:downloads][:max_width]
   end
 
   def test_a_line_without_a_clean_shot

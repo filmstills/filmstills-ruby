@@ -112,6 +112,13 @@ client = Filmstills::Client.new(user_agent: "my-gem/1.0") # User-Agent: my-gem/1
 
 Calls, searches, downloads and clips count against [your plan](https://filmstills.io/pricing?utm_source=rubygems). The API takes up to 60 requests a minute and up to 3 searches at a time.
 
+What your account has left, and when it resets; asking is free and works when the quota is used up:
+
+```ruby
+left = client.limits[:limits][:downloads]
+puts "#{left[:remaining]} of #{left[:limit]} until #{left[:resets_at]}" # nil in limit: no limit
+```
+
 ## Other ways in
 
 - [filmstills for JavaScript and TypeScript](https://github.com/filmstills/filmstills-js)

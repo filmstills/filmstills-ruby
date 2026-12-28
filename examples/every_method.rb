@@ -63,6 +63,9 @@ step.call("save to folders", client.save(shot[:id], folders: [folder[:id]])[:fol
 step.call("unsave", client.unsave(shot[:id]).inspect)
 step.call("delete_folder", client.delete_folder(folder[:id]).inspect)
 
+account = client.limits
+step.call("limits", "plan #{account[:plan]}, calls left #{account[:limits][:calls][:remaining].inspect}")
+
 begin
   client.frame("00000000000000000000000000")
 rescue Filmstills::NotFoundError => e

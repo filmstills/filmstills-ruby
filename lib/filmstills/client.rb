@@ -204,6 +204,14 @@ module Filmstills
       call(:delete, "/folders/#{segment(folder_id)}/frames/#{segment(frame_id)}")
     end
 
+    # Account
+
+    # What your account has left: calls, searches, downloads and clips, and when each resets. Free, and works when the
+    # quota is used up. In limit, nil means no limit and 0 means not in your plan.
+    def limits
+      call(:get, "/limits")
+    end
+
     # Pages
 
     # Goes through the items of every page: paginate(:search, "neon rain", max_items: 200) { |shot| ... }.

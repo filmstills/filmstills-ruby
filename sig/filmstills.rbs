@@ -82,6 +82,8 @@ module Filmstills
 
     def remove_from_folder: (Integer folder_id, String frame_id) -> saved_shot
 
+    def limits: () -> account_limits
+
     def paginate: (Symbol method, *untyped args, ?max_items: Integer?, **untyped params) { (untyped item) -> void } -> void
                 | (Symbol method, *untyped args, ?max_items: Integer?, **untyped params) -> Enumerator[untyped, void]
 
