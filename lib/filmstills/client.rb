@@ -123,14 +123,17 @@ module Filmstills
 
     # The file behind a link from image, 960 px or wider, or from a clip: saved to path, which is returned, or
     # returned as a binary String without a path. The API key is not sent. Thumbnails and previews are for showing
-    # to people: the site may refuse them to programs.
+    # to people: the site may refuse them to programs. A download that was refused because too many run at once, or
+    # broke off, is repeated like any other request.
     def download(url, path = nil)
-      return fetch_file(URI(url)) { |response| response.read_body } if path.nil?
+      return retrying { fetch_file(URI(url)) { |response| response.read_body } } if path.nil?
 
       part = "#{path}.part"
       begin
-        File.open(part, "wb") do |file|
-          fetch_file(URI(url)) { |response| response.read_body { |chunk| file.write(chunk) } }
+        retrying do
+          File.open(part, "wb") do |file|
+            fetch_file(URI(url)) { |response| response.read_body { |chunk| file.write(chunk) } }
+          end
         end
         File.rename(part, path)
       ensure
@@ -308,6 +311,22 @@ module Filmstills
       end
     rescue *CONNECTION_ERRORS => e
       raise APIConnectionError, "The download failed: #{e.class}: #{e.message}"
+    end
+
+    # Runs a download again when it is worth another try.
+    def retrying
+      attempt = 0
+      begin
+        yield
+      rescue APIError, APIConnectionError => e
+        refusal = e if e.is_a?(APIError)
+        delay = (attempt < @max_retries) ? retry_delay(refusal, :get, attempt) : nil
+        raise if delay.nil?
+
+        attempt += 1
+        sleep(delay)
+        retry
+      end
     end
 
     # Seconds to wait before another try, or nil when there should be none. No refusal: the connection broke.

@@ -329,6 +329,30 @@ class ClientTest < Minitest::Test
     end
   end
 
+  def test_a_refused_or_broken_download_is_repeated
+    link = "https://filmstills.io/d/1.webp?signature=x"
+    Dir.mktmpdir do |dir|
+      target = File.join(dir, "shot.webp")
+      api(error(429, "too_many_at_once", 5), Errno::ECONNRESET, {status: 200, body: "WEBP"})
+      assert_equal target, client.download(link, target)
+      assert_equal "WEBP", File.binread(target)
+      assert_equal 3, @requests.size
+      assert_equal 5, @waits.first
+
+      @requests.clear
+      api(error(429, "too_many_at_once", 5))
+      caught = assert_raises(Filmstills::RateLimitError) { client.download(link) }
+      assert_equal "too_many_at_once", caught.code
+      assert_equal 3, @requests.size
+
+      @requests.clear
+      api({status: 403, body: "expired"})
+      assert_raises(Filmstills::PermissionDeniedError) { client.download(link) }
+      assert_equal 1, @requests.size, "an expired link will not get better"
+      assert_equal ["shot.webp"], Dir.children(dir)
+    end
+  end
+
   def test_download_follows_redirects
     stub_request(:get, "https://filmstills.io/d/1.webp").to_return(status: 302, headers: {"Location" => "/s/1.webp"})
     stub_request(:get, "https://filmstills.io/s/1.webp").to_return(status: 200, body: "WEBP")

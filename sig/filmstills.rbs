@@ -95,6 +95,7 @@ module Filmstills
                 image: String?) -> Net::HTTPRequest
     def request: (URI::Generic uri, Net::HTTPRequest request) -> Net::HTTPResponse
     def fetch_file: [T] (URI::Generic uri, ?Integer redirects) { (Net::HTTPResponse response) -> T } -> T
+    def retrying: [T] () { () -> T } -> T
     def retry_delay: (APIError? refusal, Symbol method, Integer attempt) -> Numeric?
     def parse: (String? text) -> untyped
     def retry_after: (Net::HTTPResponse response) -> Float?

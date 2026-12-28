@@ -1,4 +1,4 @@
-# Types of the filmstills API 1.10.0. Generated from openapi.json by scripts/generate.rb: do not edit.
+# Types of the filmstills API 1.10.1. Generated from openapi.json by scripts/generate.rb: do not edit.
 module Filmstills
   # Values of the parameters.
   type aspect = "1.33" | "1.66" | "1.78" | "1.85" | "2.0" | "2.39"
